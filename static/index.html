@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MeetNote — Local Meeting Notes to PDF</title>
+  <title>MeetNote - Local Meeting Notes to PDF</title>
+  <script src="/static/theme.js"></script>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -23,6 +24,9 @@
     <div id="status" class="status" title="Local AI status">
       <span class="dot"></span><span id="status-text">Checking…</span>
     </div>
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle theme" title="Toggle theme">
+      <span class="theme-icon">☾</span>
+    </button>
   </header>
 
   <div id="setup-banner" class="banner hidden">

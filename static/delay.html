@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Task Delay Analyzer</title>
+  <script src="/static/theme.js"></script>
   <link rel="stylesheet" href="/static/styles.css" />
   <style>
     .page { max-width: 1280px; margin: 24px auto; padding: 0 20px 40px; }
@@ -13,8 +14,8 @@
     .panel { background: var(--card); border:1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
     .upload-grid { display:grid; grid-template-columns: 1.4fr 0.8fr 0.6fr auto; gap: 14px; align-items:end; }
     .field label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:600; }
-    .field input[type="text"], .field input[type="number"] { width:100%; padding:10px 12px; border:1px solid #cfd7e3; border-radius:8px; font-size:14px; background:#fff; }
-    .field input[type="file"] { width:100%; padding:8px; border:1px dashed #b9c7da; border-radius:8px; background:#fbfcfe; }
+    .field input[type="text"], .field input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--input-border); border-radius:8px; font-size:14px; background:var(--input-bg); color:var(--ink); }
+    .field input[type="file"] { width:100%; padding:8px; border:1px dashed var(--input-border); border-radius:8px; background:var(--input-bg); color:var(--ink); }
     .btn { border:0; border-radius:8px; padding:10px 16px; font-weight:600; cursor:pointer; font-size:14px; }
     .btn.primary { background: var(--accent); color:#fff; }
     .btn.primary:hover { background: var(--accent-hover); }
@@ -24,7 +25,7 @@
     .statusline.error { color: var(--danger); }
     .results { margin-top: 20px; display:none; }
     .cards { display:grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap:12px; margin-bottom:18px; }
-    .stat { background:#fff; border:1px solid var(--rule); border-radius:10px; padding:14px; }
+    .stat { background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:14px; }
     .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
     .stat .v { font-size:22px; font-weight:700; margin-top:6px; }
     .stat .s { font-size:12px; color:var(--muted); margin-top:4px; }
@@ -32,27 +33,27 @@
     .section h3 { margin:0 0 10px; font-size:16px; }
     .two-col { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
     .three-col { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:16px; }
-    table { width:100%; border-collapse: collapse; font-size:13px; background:#fff; }
+    table { width:100%; border-collapse: collapse; font-size:13px; background:var(--card); }
     th, td { padding:9px 10px; border-bottom:1px solid var(--rule); text-align:left; vertical-align:top; }
-    th { font-size:12px; color:var(--muted); font-weight:700; background:#fafbfc; }
+    th { font-size:12px; color:var(--muted); font-weight:700; background:var(--table-head); }
     tr:last-child td { border-bottom:0; }
-    .table-wrap { border:1px solid var(--rule); border-radius:10px; overflow:hidden; background:#fff; }
+    .table-wrap { border:1px solid var(--rule); border-radius:10px; overflow:hidden; background:var(--card); }
     .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; }
-    .pill.good { background:#eaf7f1; color:#0f6a4c; }
-    .pill.warn { background:#fff6e5; color:#9a5b00; }
-    .pill.bad { background:#fdebec; color:#b42318; }
+    .pill.good { background:var(--ok-soft); color:var(--ok); }
+    .pill.warn { background:var(--warn-soft); color:var(--warn); }
+    .pill.bad { background:var(--danger-soft); color:var(--danger); }
     .model-grid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:14px; }
-    .model-card { border:1px solid var(--rule); border-radius:10px; background:#fff; padding:14px; }
+    .model-card { border:1px solid var(--rule); border-radius:10px; background:var(--card); padding:14px; }
     .model-card h4 { margin:0 0 6px; font-size:14px; }
     .model-card .auc { font-size:24px; font-weight:700; color:var(--accent); }
     .model-card .sub { font-size:12px; color:var(--muted); margin-bottom:10px; }
-    .cm { display:grid; grid-template-columns: 100px 1fr 1fr; gap:0; border:1px solid var(--rule); border-radius:10px; overflow:hidden; background:#fff; max-width:520px; }
+    .cm { display:grid; grid-template-columns: 100px 1fr 1fr; gap:0; border:1px solid var(--rule); border-radius:10px; overflow:hidden; background:var(--card); max-width:520px; }
     .cm div { padding:12px; border-bottom:1px solid var(--rule); border-right:1px solid var(--rule); font-size:13px; }
-    .cm .hdr { background:#fafbfc; font-weight:700; color:var(--muted); font-size:12px; }
-    .cm .good { background:#f2fbf7; font-weight:700; }
-    .cm .bad { background:#fff7f7; font-weight:700; }
+    .cm .hdr { background:var(--table-head); font-weight:700; color:var(--muted); font-size:12px; }
+    .cm .good { background:var(--ok-soft); font-weight:700; }
+    .cm .bad { background:var(--danger-soft); font-weight:700; }
     .note { margin-top:8px; font-size:12px; color:var(--muted); }
-    .suggestion { background:#f7fafc; border:1px solid #dbe7f3; border-radius:10px; padding:16px; }
+    .suggestion { background:var(--accent-soft); border:1px solid var(--rule); border-radius:10px; padding:16px; }
     .suggestion .row { display:flex; gap:24px; flex-wrap:wrap; margin-top:8px; }
     .suggestion .kv .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
     .suggestion .kv .v { font-size:18px; font-weight:700; margin-top:4px; }
@@ -75,6 +76,9 @@
       <a class="tab link-tab" href="/">Meeting Notes</a>
       <span class="tab active">Task Delay Analyzer</span>
     </nav>
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle theme" title="Toggle theme">
+      <span class="theme-icon">☾</span>
+    </button>
   </header>
 
   <div class="page">

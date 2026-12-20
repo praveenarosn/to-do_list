@@ -106,9 +106,9 @@
       const rep = sb.report || {};
       const c0 = rep['0'] || {}; const c1 = rep['1'] || {};
       sbBox.innerHTML = `
-        <div class="model-card" style="border-color:#f0d7a8; background:#fffaf0;">
+        <div class="model-card" style="border-color:var(--warn); background:var(--warn-soft);">
           <h4>Scenario B (post-shift, LEAKY) — ${esc(sb.name)}</h4>
-          <div class="auc" style="color:#9a5b00;">AUC ${sb.auc == null ? 'n/a' : num(sb.auc, 3)}</div>
+          <div class="auc" style="color:var(--warn);">AUC ${sb.auc == null ? 'n/a' : num(sb.auc, 3)}</div>
           <div class="sub">Accuracy ${rep.accuracy == null ? 'n/a' : pct(rep.accuracy)} · <strong>Not valid for pre-deadline prediction</strong> (uses shift info).</div>
           <table style="max-width:520px;">
             <thead><tr><th>Class</th><th>Prec.</th><th>Recall</th><th>F1</th></tr></thead>
@@ -153,7 +153,7 @@
     box.innerHTML = `
       <div class="small muted">Example task: <span class="mono">${esc(ex.task_creation || '')} → ${esc(ex.due_date || '')}</span> · ${esc(ex.priority || '')} · ${esc(ex.category || '')} · repeated=${esc(ex.is_repeated ?? '')}</div>
       <div class="row">
-        <div class="kv"><div class="k">Delay probability</div><div class="v" style="color:${s.delay_probability >= 0.5 ? '#b42318' : '#0f6a4c'}">${pct(s.delay_probability)}</div></div>
+        <div class="kv"><div class="k">Delay probability</div><div class="v" style="color:${s.delay_probability >= 0.5 ? 'var(--danger)' : 'var(--ok)'}">${pct(s.delay_probability)}</div></div>
         <div class="kv"><div class="k">Base deadline</div><div class="v">${esc(s.base_deadline)}</div></div>
         <div class="kv"><div class="k">Recommended buffer</div><div class="v">${esc(s.recommended_buffer_days)} day(s)</div></div>
         <div class="kv"><div class="k">Suggested deadline</div><div class="v">${esc(s.suggested_deadline)}</div></div>

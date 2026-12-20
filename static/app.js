@@ -26,6 +26,8 @@ function toast(msg, isError = false) {
 /* ---------- View tabs ---------- */
 $$(".tab").forEach((tab) => {
   tab.addEventListener("click", () => {
+    // Navigation links (e.g. Task Delay Analyzer) should not be treated as view tabs.
+    if (tab.classList.contains("link-tab") || !tab.dataset.view) return;
     $$(".tab").forEach((t) => t.classList.remove("active"));
     tab.classList.add("active");
     const view = tab.dataset.view;
@@ -166,16 +168,16 @@ function setBusy(btn, busy) {
   if (label) label.style.opacity = busy ? ".6" : "1";
 }
 
-#organise-btn.addEventListener("click", async () => {
-  const btn = #organise-btn;
+$("#organise-btn").addEventListener("click", async () => {
+  const btn = $("#organise-btn");
   try {
     setBusy(btn, true);
-    #compose-output.textContent = "";
-    #compose-output.style.color = "";
+    $("#compose-output").textContent = "";
+    $("#compose-output").classList.remove("compose-success", "compose-error");
     const text = await getText();
     const body = {
       text,
-      meeting_type: #meeting-type.value,
+      meeting_type: $("#meeting-type").value,
       model_name: state.model || null,
     };
     const r = await fetch("/api/organise", {
@@ -189,27 +191,29 @@ function setBusy(btn, busy) {
     state.currentId = null;
     fillEditor(data);
 
+    const out = $("#compose-output");
     if (data._engine === "ollama") {
-      #compose-output.textContent = Structured with local AI model: .;
-      #compose-output.style.color = "#12805c";
+      out.textContent = `Structured with local AI model: ${data._model}.`;
+      out.classList.add("compose-success");
       toast("Notes organised with local AI.");
     } else {
-      const reason = data._error ? Reason:  : "Reason: Local AI (Ollama) is not available or no model is installed.";
-      #compose-output.textContent =
+      const reason = data._error ? `Reason: ${data._error}` : "Reason: Local AI (Ollama) is not available or no model is installed.";
+      out.textContent =
         "Local AI was NOT used, so the result came from the built-in basic parser (this is why it may look generic/incomplete). " +
         reason +
-        ' Fix: start Ollama, run \"ollama pull llama3.1\" (or install a model you have), select the model, then click Organise again.';
-      #compose-output.style.color = "#b42318";
+        ' Fix: start Ollama, run "ollama pull llama3.1" (or install a model you have), select the model, then click Organise again.';
+      out.classList.add("compose-error");
       toast("Local AI was not used - showing basic fallback result.", true);
     }
   } catch (e) {
-    #compose-output.textContent = e.message;
-    #compose-output.style.color = "#b42318";
+    const out = $("#compose-output");
+    out.textContent = e.message;
+    out.classList.add("compose-error");
     toast(e.message, true);
   } finally {
     setBusy(btn, false);
   }
-}););
+});
 
 /* ---------- Editor ---------- */
 function fillEditor(d) {
