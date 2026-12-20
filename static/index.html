@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeetNote — Local Meeting Notes to PDF</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="appbar">
+    <div class="brand">
+      <span class="logo">◆</span>
+      <div>
+        <h1>MeetNote</h1>
+        <p class="tagline">Local AI · private · offline</p>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-view="compose">New Meeting</button>
+      <button class="tab" data-view="history">History</button>
+      <a class="tab link-tab" href="/delay">Task Delay Analyzer</a>
+    </nav>
+    <div id="status" class="status" title="Local AI status">
+      <span class="dot"></span><span id="status-text">Checking…</span>
+    </div>
+  </header>
+
+  <div id="setup-banner" class="banner hidden">
+    <span><strong>Local AI not detected.</strong> Install <a href="https://ollama.com/download" target="_blank" rel="noopener">Ollama</a>, then run <code>ollama pull llama3.1</code> and restart. The built-in fallback parser still works meanwhile.</span>
+    <button id="banner-close" title="Dismiss">×</button>
+  </div>
+
+  <main>
+    <!-- ================= COMPOSE ================= -->
+    <section id="view-compose" class="view active">
+      <div class="grid">
+        <div class="card input-card">
+          <div class="card-head">
+            <h2>1. Add your notes</h2>
+            <span class="hint">Paste text, upload files, or audio</span>
+          </div>
+
+          <div class="segmented" id="input-modes">
+            <button class="seg active" data-mode="paste">Paste text</button>
+            <button class="seg" data-mode="files">Upload files</button>
+            <button class="seg" data-mode="audio">Audio</button>
+          </div>
+
+          <div class="pane active" id="pane-paste">
+            <textarea id="notes" placeholder="Paste your raw meeting notes or transcript here…&#10;&#10;e.g. Attendees: Sarah, Tom, Priya&#10;- Discussed Q3 roadmap&#10;- Decision: ship mobile app first&#10;- Tom to finalise budget by Friday"></textarea>
+          </div>
+
+          <div class="pane" id="pane-files">
+            <label class="dropzone" id="dropzone-files">
+              <input type="file" id="file-input" multiple accept=".txt,.md,.pdf,.docx" hidden />
+              <span class="dz-icon">⇪</span>
+              <strong>Drop files or click to browse</strong>
+              <small>.txt · .md · .pdf · .docx</small>
+            </label>
+            <div id="file-list" class="file-list"></div>
+          </div>
+
+          <div class="pane" id="pane-audio">
+            <label class="dropzone" id="dropzone-audio">
+              <input type="file" id="audio-input" accept=".mp3,.wav,.m4a,.flac,.ogg,.webm" hidden />
+              <span class="dz-icon">♫</span>
+              <strong>Drop an audio recording</strong>
+              <small>.mp3 · .wav · .m4a · .flac · .ogg</small>
+            </label>
+            <div class="row">
+              <label class="mini-label">Whisper model
+                <select id="whisper-model">
+                  <option value="tiny">tiny (fastest)</option>
+                  <option value="base" selected>base (balanced)</option>
+                  <option value="small">small (better)</option>
+                </select>
+              </label>
+            </div>
+            <div id="audio-list" class="file-list"></div>
+          </div>
+
+          <div class="row between">
+            <label class="mini-label">Meeting type
+              <select id="meeting-type">
+                <option value="general" selected>General</option>
+                <option value="standup">Standup</option>
+                <option value="board">Board</option>
+                <option value="sprint review">Sprint Review</option>
+                <option value="one-on-one">One-on-One</option>
+              </select>
+            </label>
+            <label class="mini-label">Model
+              <select id="model-select"><option value="">Auto (first available)</option></select>
+            </label>
+          </div>
+
+          <button id="organise-btn" class="btn primary wide">
+            <span class="btn-label">Organise with local AI</span>
+            <span class="spinner hidden"></span>
+          </button>
+          <p class="micro" id="compose-output"></p>
+        </div>
+
+        <div class="card preview-card">
+          <div class="card-head">
+            <h2>2. Review &amp; export</h2>
+            <span class="hint">Edit anything the AI got wrong</span>
+          </div>
+
+          <div id="editor" class="editor-empty">
+            <div class="empty-state">
+              <span class="es-icon">✎</span>
+              <p>Your structured meeting notes will appear here.</p>
+              <p class="micro">The AI extracts the title, attendees, summary, decisions, action items, and next steps.</p>
+            </div>
+          </div>
+
+          <div id="editor-fields" class="editor-fields hidden">
+            <label class="field">
+              <span>Title</span>
+              <input type="text" id="f-title" />
+            </label>
+            <label class="field">
+              <span>Date</span>
+              <input type="text" id="f-date" />
+            </label>
+            <label class="field">
+              <span>Attendees <small>(comma separated)</small></span>
+              <input type="text" id="f-attendees" />
+            </label>
+            <label class="field">
+              <span>Executive summary</span>
+              <textarea id="f-summary" rows="3"></textarea>
+            </label>
+            <label class="field">
+              <span>Key discussion <small>(one per line)</small></span>
+              <textarea id="f-keypoints" rows="4"></textarea>
+            </label>
+            <label class="field">
+              <span>Decisions made <small>(one per line)</small></span>
+              <textarea id="f-decisions" rows="3"></textarea>
+            </label>
+
+            <div class="field">
+              <div class="field-head">
+                <span>Action items</span>
+                <button class="btn tiny" id="add-action">+ Add</button>
+              </div>
+              <div id="actions-list" class="actions-list"></div>
+            </div>
+
+            <label class="field">
+              <span>Open questions &amp; risks <small>(one per line)</small></span>
+              <textarea id="f-open" rows="3"></textarea>
+            </label>
+            <label class="field">
+              <span>Next steps <small>(one per line)</small></span>
+              <textarea id="f-next" rows="3"></textarea>
+            </label>
+
+            <div class="row">
+              <button id="download-btn" class="btn primary">
+                <span class="btn-label">Download PDF</span>
+                <span class="spinner hidden"></span>
+              </button>
+              <button id="save-btn" class="btn ghost">Save to history</button>
+              <button id="reset-btn" class="btn ghost">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= HISTORY ================= -->
+    <section id="view-history" class="view">
+      <div class="card">
+        <div class="card-head">
+          <h2>Saved meetings</h2>
+          <span class="hint" id="history-count"></span>
+        </div>
+        <div id="history-list" class="history-list">
+          <div class="empty-state"><span class="es-icon">🗂</span><p>No meetings saved yet.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

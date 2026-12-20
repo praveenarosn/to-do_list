@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Delay Analyzer</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <style>
+    .page { max-width: 1280px; margin: 24px auto; padding: 0 20px 40px; }
+    .hero { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom: 18px; }
+    .hero h2 { margin:0; font-size:24px; }
+    .hero p { margin:6px 0 0; color: var(--muted); }
+    .panel { background: var(--card); border:1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+    .upload-grid { display:grid; grid-template-columns: 1.4fr 0.8fr 0.6fr auto; gap: 14px; align-items:end; }
+    .field label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:600; }
+    .field input[type="text"], .field input[type="number"] { width:100%; padding:10px 12px; border:1px solid #cfd7e3; border-radius:8px; font-size:14px; background:#fff; }
+    .field input[type="file"] { width:100%; padding:8px; border:1px dashed #b9c7da; border-radius:8px; background:#fbfcfe; }
+    .btn { border:0; border-radius:8px; padding:10px 16px; font-weight:600; cursor:pointer; font-size:14px; }
+    .btn.primary { background: var(--accent); color:#fff; }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity:.6; cursor:not-allowed; }
+    .muted { color: var(--muted); }
+    .statusline { margin-top:10px; min-height: 20px; font-size:13px; color: var(--muted); }
+    .statusline.error { color: var(--danger); }
+    .results { margin-top: 20px; display:none; }
+    .cards { display:grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+    .stat { background:#fff; border:1px solid var(--rule); border-radius:10px; padding:14px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+    .stat .v { font-size:22px; font-weight:700; margin-top:6px; }
+    .stat .s { font-size:12px; color:var(--muted); margin-top:4px; }
+    .section { margin-top: 18px; }
+    .section h3 { margin:0 0 10px; font-size:16px; }
+    .two-col { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+    .three-col { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:16px; }
+    table { width:100%; border-collapse: collapse; font-size:13px; background:#fff; }
+    th, td { padding:9px 10px; border-bottom:1px solid var(--rule); text-align:left; vertical-align:top; }
+    th { font-size:12px; color:var(--muted); font-weight:700; background:#fafbfc; }
+    tr:last-child td { border-bottom:0; }
+    .table-wrap { border:1px solid var(--rule); border-radius:10px; overflow:hidden; background:#fff; }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+    .pill.good { background:#eaf7f1; color:#0f6a4c; }
+    .pill.warn { background:#fff6e5; color:#9a5b00; }
+    .pill.bad { background:#fdebec; color:#b42318; }
+    .model-grid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:14px; }
+    .model-card { border:1px solid var(--rule); border-radius:10px; background:#fff; padding:14px; }
+    .model-card h4 { margin:0 0 6px; font-size:14px; }
+    .model-card .auc { font-size:24px; font-weight:700; color:var(--accent); }
+    .model-card .sub { font-size:12px; color:var(--muted); margin-bottom:10px; }
+    .cm { display:grid; grid-template-columns: 100px 1fr 1fr; gap:0; border:1px solid var(--rule); border-radius:10px; overflow:hidden; background:#fff; max-width:520px; }
+    .cm div { padding:12px; border-bottom:1px solid var(--rule); border-right:1px solid var(--rule); font-size:13px; }
+    .cm .hdr { background:#fafbfc; font-weight:700; color:var(--muted); font-size:12px; }
+    .cm .good { background:#f2fbf7; font-weight:700; }
+    .cm .bad { background:#fff7f7; font-weight:700; }
+    .note { margin-top:8px; font-size:12px; color:var(--muted); }
+    .suggestion { background:#f7fafc; border:1px solid #dbe7f3; border-radius:10px; padding:16px; }
+    .suggestion .row { display:flex; gap:24px; flex-wrap:wrap; margin-top:8px; }
+    .suggestion .kv .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .suggestion .kv .v { font-size:18px; font-weight:700; margin-top:4px; }
+    .small { font-size:12px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    @media (max-width: 1000px) { .cards { grid-template-columns: repeat(3,1fr);} .upload-grid{grid-template-columns:1fr 1fr;} .model-grid,.two-col,.three-col{grid-template-columns:1fr;} }
+    @media (max-width: 640px) { .cards { grid-template-columns: repeat(2,1fr);} .upload-grid{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+  <header class="appbar">
+    <div class="brand">
+      <span class="logo">▦</span>
+      <div>
+        <h1>Task Delay Analyzer</h1>
+        <p class="tagline">Upload a task dataset · get delay insights & predictions</p>
+      </div>
+    </div>
+    <nav class="tabs">
+      <a class="tab link-tab" href="/">Meeting Notes</a>
+      <span class="tab active">Task Delay Analyzer</span>
+    </nav>
+  </header>
+
+  <div class="page">
+    <div class="hero">
+      <div>
+        <h2>Analyze task delays</h2>
+        <p>Upload your To-Do List dataset (.xlsx/.csv). The app cleans the data, computes EDA, trains models (Scenario A: planning-time features), and suggests a deadline.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="upload-grid">
+        <div class="field">
+          <label for="file">Dataset file (.xlsx / .xls / .csv)</label>
+          <input id="file" type="file" accept=".xlsx,.xls,.csv" />
+        </div>
+        <div class="field">
+          <label for="sheet">Sheet name (Excel)</label>
+          <input id="sheet" type="text" value="Table 1" />
+        </div>
+        <div class="field">
+          <label for="testSize">Test split (time-based)</label>
+          <input id="testSize" type="number" min="0.1" max="0.4" step="0.05" value="0.2" />
+        </div>
+        <div>
+          <button id="runBtn" class="btn primary">Analyze dataset</button>
+        </div>
+      </div>
+      <div id="statusline" class="statusline">No file selected.</div>
+      <div class="note">The model uses planning-time features only for Scenario A (no post-shift leakage). Scenario B is shown separately for comparison and is marked leaky.</div>
+    </div>
+
+    <div id="results" class="results">
+      <div class="cards" id="overviewCards"></div>
+
+      <div class="section panel">
+        <h3>Step 5 — EDA (delay patterns)</h3>
+        <div class="three-col">
+          <div>
+            <div class="muted small" style="margin-bottom:8px; font-weight:600;">Delay status distribution</div>
+            <div class="table-wrap"><table id="tblStatus"><thead><tr><th>Status</th><th>Count</th><th>%</th></tr></thead><tbody></tbody></table></div>
+          </div>
+          <div>
+            <div class="muted small" style="margin-bottom:8px; font-weight:600;">Delay rate by priority</div>
+            <div class="table-wrap"><table id="tblPriority"><thead><tr><th>Priority</th><th>Delay rate</th><th>N</th></tr></thead><tbody></tbody></table></div>
+          </div>
+          <div>
+            <div class="muted small" style="margin-bottom:8px; font-weight:600;">Delay rate by is_repeated</div>
+            <div class="table-wrap"><table id="tblRepeated"><thead><tr><th>is_repeated</th><th>Delay rate</th><th>N</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+        <div class="two-col" style="margin-top:16px;">
+          <div>
+            <div class="muted small" style="margin-bottom:8px; font-weight:600;">Delay rate by category</div>
+            <div class="table-wrap"><table id="tblCategory"><thead><tr><th>Category</th><th>Delay rate</th><th>N</th></tr></thead><tbody></tbody></table></div>
+          </div>
+          <div>
+            <div class="muted small" style="margin-bottom:8px; font-weight:600;">Delay rate by is_shifted (observed)</div>
+            <div class="table-wrap"><table id="tblShifted"><thead><tr><th>is_shifted</th><th>Delay rate</th><th>N</th></tr></thead><tbody></tbody></table></div>
+            <div class="note">This is descriptive only; shift features are not used in Scenario A (to avoid leakage).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section panel">
+        <h3>Step 7–10 — Model results (Scenario A: planning-time, no leakage)</h3>
+        <div class="model-grid" id="modelGrid"></div>
+        <div id="scenarioB" style="margin-top:16px;"></div>
+      </div>
+
+      <div class="section panel">
+        <h3>Step 11 — Error analysis (best model: <span id="bestModelName"></span>)</h3>
+        <div class="two-col">
+          <div>
+            <div class="muted small" style="margin-bottom:8px; font-weight:600;">Confusion matrix (rows = actual, cols = predicted)</div>
+            <div class="cm" id="confusionMatrix"></div>
+          </div>
+          <div>
+            <div class="muted small" style="margin-bottom:8px; font-weight:600;">Errors</div>
+            <div class="table-wrap">
+              <table>
+                <tbody id="errorStats"></tbody>
+              </table>
+            </div>
+            <div class="note" id="errorNote"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section panel">
+        <h3>Step 12 — Deadline suggestion (example)</h3>
+        <div id="suggestionBox" class="suggestion"></div>
+        <div class="note">The suggestion uses the trained planning-time model probability and historical duration quantiles (p50/p75) for similar tasks.</div>
+      </div>
+
+      <div class="section panel">
+        <h3>Details</h3>
+        <div id="metaBox" class="small muted mono"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/delay.js"></script>
+</body>
+</html>
