@@ -218,4 +218,8 @@ def index():
 def delay_page():
     return FileResponse(STATIC_DIR / "delay.html")
 
+@app.get("/tasks")
+def tasks_page():
+    return FileResponse(BASE_DIR / "task-planner" / "index.html")
+
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

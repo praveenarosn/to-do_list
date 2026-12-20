@@ -38,7 +38,9 @@ python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 #   …or double-click run.bat on Windows
 ```
 
-Open **http://127.0.0.1:8000** in your browser.
+Open **http://127.0.0.1:8000** in your browser. Use the top navigation to open
+the **Task Delay Analyzer** or the **Task Planner**. In the planner, completed
+tasks have an **Undo complete** button that restores them to the active list.
 
 The status pill in the top-right shows whether local AI is available and which
 models are installed. Use the **Model** dropdown to switch between installed
@@ -66,6 +68,9 @@ FastAPI backend
 | `POST /api/organise` | Raw text → structured meeting JSON |
 | `POST /api/pdf` | Structured meeting JSON → PDF download |
 | `GET/POST/DELETE /api/meetings` | Local history CRUD |
+| `POST /api/analyze-delay` | Upload a task dataset and return delay analysis |
+| `GET /delay` | Task Delay Analyzer page |
+| `GET /tasks` | Task Planner page (with undo for completed tasks) |
 
 ## Project layout
 
@@ -79,9 +84,14 @@ backend/
   pdf_generator.py  ReportLab minimal PDF template
   database.py       SQLite history
 static/
-  index.html        Single-page UI
+  index.html        Meeting notes UI
+  delay.html        Task Delay Analyzer UI
   styles.css
   app.js
+  delay.js
+  theme.js
+task-planner/
+  index.html        Personal/team task planner with undo support
 meetings.db         created on first run (history)
 ```
 
