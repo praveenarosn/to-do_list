@@ -4,7 +4,7 @@ A single repository containing the full local workspace:
 
 - **MeetNote** — organise meeting notes, transcript files, or audio into clean PDF minutes with local AI.
 - **Task Delay Analyzer** — upload an Excel/CSV task dataset and get the same analysis as the standalone model script.
-- **Task Planner** — personal and team task lists with complete, share, remove, and **Undo complete** actions.
+- **Task Planner** — individual and work task lists with complete, remove, **Undo complete**, and admin-only “Add to work tasks”.
 - **Light/dark theme** across the FastAPI web pages.
 
 Everything runs locally. No cloud APIs, no telemetry, no API keys.
@@ -37,9 +37,10 @@ Everything runs locally. No cloud APIs, no telemetry, no API keys.
 
 ### Task Planner
 
-- Separate personal and team spaces with progress tracking.
+- Separate **Individual** and **Work** task spaces with progress tracking.
 - Add tasks with due date and time.
-- Mark tasks complete, share personal tasks to the team, or remove them.
+- Mark tasks complete, remove them, or undo completion.
+- **Admin mode**: when Admin is on, an individual task can be added to Work Tasks with **“Add to work tasks”** (copy into the work list).
 - Completed tasks include an **Undo complete** button that restores them to the active list and clears the completion timestamp.
 - Tasks are saved in this browser's `localStorage`.
 
@@ -78,7 +79,7 @@ models (e.g. `llama3.1`, `qwen2.5`, `mistral`).
 |---|---|
 | `/` | MeetNote — meeting notes organiser |
 | `/delay` | Task Delay Analyzer |
-| `/tasks` | Task Planner with undo for completed tasks |
+| `/tasks` | Task Planner (individual/work tasks, undo, admin add-to-work) |
 
 You can also open `task-planner/index.html` directly as a standalone browser app.
 
